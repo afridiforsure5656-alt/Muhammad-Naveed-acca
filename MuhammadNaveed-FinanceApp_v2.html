@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Muhammad Naveed | Global Finance & ACCA Assistant</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Georgia,serif; background:linear-gradient(135deg,#0a0f1e 0%,#0d1b35 50%,#0a1628 100%); min-height:100vh; color:#e8e0d0; display:flex; flex-direction:column; }
+  #app { display:flex; flex-direction:column; height:100vh; max-width:480px; margin:0 auto; width:100%; }
+
+  /* Header */
+  .header { background:linear-gradient(90deg,#1a2a4a,#0f1f3d); border-bottom:2px solid #c9a84c; padding:12px 16px; display:flex; align-items:center; gap:10px; box-shadow:0 4px 20px rgba(201,168,76,.15); flex-shrink:0; }
+  .header-icon { width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,#c9a84c,#e8cc7a); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; box-shadow:0 0 16px rgba(201,168,76,.4); }
+  .header-title { font-size:15px; font-weight:bold; color:#c9a84c; }
+  .header-sub { font-size:10px; color:#8a9ab5; margin-top:2px; }
+  .header-right { margin-left:auto; display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0; }
+  .online-badge { display:flex; align-items:center; gap:4px; background:rgba(76,175,80,.15); border:1px solid rgba(76,175,80,.4); border-radius:20px; padding:3px 8px; }
+  .online-dot { width:6px; height:6px; border-radius:50%; background:#4caf50; animation:pulse 2s infinite; }
+  .country-badge { display:flex; align-items:center; gap:4px; background:rgba(201,168,76,.1); border:1px solid rgba(201,168,76,.3); border-radius:20px; padding:3px 8px; cursor:pointer; font-size:10px; color:#c9a84c; }
+
+  /* Country Selector Overlay */
+  #country-overlay { position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:500; display:flex; align-items:flex-end; justify-content:center; }
+  #country-overlay.hidden { display:none; }
+  .country-sheet { background:linear-gradient(180deg,#0f1f3d,#0a0f1e); border:1px solid rgba(201,168,76,.3); border-radius:24px 24px 0 0; width:100%; max-width:480px; padding:20px 16px 32px; max-height:85vh; overflow-y:auto; }
+  .sheet-handle { width:40px; height:4px; background:rgba(201,168,76,.4); border-radius:2px; margin:0 auto 16px; }
+  .sheet-title { color:#c9a84c; font-size:15px; font-weight:bold; margin-bottom:4px; text-align:center; }
+  .sheet-sub { color:#8a9ab5; font-size:11px; text-align:center; margin-bottom:16px; }
+  .country-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .country-btn { background:linear-gradient(135deg,rgba(26,42,74,.8),rgba(15,31,61,.8)); border:1px solid rgba(201,168,76,.25); border-radius:12px; padding:12px 10px; cursor:pointer; text-align:center; color:#e8e0d0; transition:all .2s; font-family:Georgia,serif; }
+  .country-btn:hover,.country-btn:active { border-color:#c9a84c; background:rgba(201,168,76,.1); }
+  .country-btn.selected { border-color:#c9a84c; background:rgba(201,168,76,.15); }
+  .country-flag { font-size:26px; display:block; margin-bottom:4px; }
+  .country-name { font-size:12px; font-weight:bold; color:#c9a84c; }
+  .country-lang { font-size:10px; color:#8a9ab5; margin-top:2px; }
+
+  /* Tabs */
+  .tabs { display:flex; background:rgba(10,15,30,.8); border-bottom:1px solid rgba(201,168,76,.2); flex-shrink:0; }
+  .tab-btn { flex:1; padding:9px 4px; background:transparent; border:none; border-bottom:2px solid transparent; color:#6a7a8a; cursor:pointer; font-size:11px; transition:all .2s; font-family:Georgia,serif; }
+  .tab-btn.active { background:rgba(201,168,76,.15); border-bottom:2px solid #c9a84c; color:#c9a84c; font-weight:bold; }
+
+  /* Messages */
+  .messages { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:12px; }
+  .msg-row { display:flex; align-items:flex-end; gap:8px; }
+  .msg-row.user { flex-direction:row-reverse; }
+  .avatar { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+  .avatar.ai { background:linear-gradient(135deg,#c9a84c,#e8cc7a); }
+  .avatar.user { background:linear-gradient(135deg,#2a4a8a,#1a3a6a); border:1px solid rgba(201,168,76,.3); }
+  .bubble { max-width:78%; padding:11px 14px; font-size:13px; line-height:1.6; box-shadow:0 2px 10px rgba(0,0,0,.3); }
+  .bubble.ai { background:linear-gradient(135deg,rgba(26,42,74,.95),rgba(20,35,65,.95)); border:1px solid rgba(201,168,76,.2); border-radius:16px 16px 16px 4px; color:#e8e0d0; }
+  .bubble.user { background:linear-gradient(135deg,#c9a84c,#b8943c); border-radius:16px 16px 4px 16px; color:#0a0f1e; }
+  .bubble img { width:100%; max-width:200px; border-radius:8px; margin-bottom:8px; display:block; }
+  .pdf-badge { display:flex; align-items:center; gap:8px; background:rgba(0,0,0,.3); border-radius:8px; padding:6px 10px; margin-bottom:8px; font-size:12px; color:#c9a84c; }
+
+  /* Typing */
+  .typing { display:flex; gap:5px; padding:12px 16px; }
+  .dot { width:8px; height:8px; border-radius:50%; background:#c9a84c; animation:bounce 1.2s infinite; }
+  .dot:nth-child(2){animation-delay:.2s;} .dot:nth-child(3){animation-delay:.4s;}
+
+  /* Quick topics */
+  .quick-list { padding:14px; display:flex; flex-direction:column; gap:10px; flex:1; overflow-y:auto; }
+  .quick-card { background:linear-gradient(135deg,rgba(26,42,74,.8),rgba(15,31,61,.8)); border:1px solid rgba(201,168,76,.3); border-radius:12px; padding:13px 15px; display:flex; align-items:center; gap:12px; cursor:pointer; text-align:left; color:#e8e0d0; transition:border-color .2s; width:100%; font-family:Georgia,serif; }
+  .quick-card:hover,.quick-card:active { border-color:#c9a84c; }
+  .quick-icon { font-size:26px; flex-shrink:0; }
+  .quick-label { font-weight:bold; color:#c9a84c; font-size:13px; }
+  .quick-sub { font-size:11px; color:#8a9ab5; margin-top:2px; }
+
+  /* Attach preview */
+  .attach-preview { background:rgba(26,42,74,.95); border-top:1px solid rgba(201,168,76,.2); padding:8px 14px; display:flex; align-items:center; gap:10px; flex-shrink:0; }
+  .attach-thumb { width:42px; height:42px; border-radius:8px; border:1px solid #c9a84c; object-fit:cover; flex-shrink:0; }
+  .attach-thumb-pdf { width:42px; height:42px; border-radius:8px; border:1px solid #c9a84c; background:rgba(201,168,76,.15); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+  .attach-info { flex:1; }
+  .attach-name { font-size:12px; color:#c9a84c; font-weight:bold; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:160px; }
+  .attach-hint { font-size:11px; color:#6a7a8a; margin-top:2px; }
+  .attach-remove { background:rgba(255,80,80,.15); border:1px solid rgba(255,80,80,.3); border-radius:50%; width:26px; height:26px; color:#ff6060; cursor:pointer; font-size:13px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+
+  /* Input area */
+  .input-area { padding:10px 14px 14px; background:rgba(10,15,30,.97); border-top:1px solid rgba(201,168,76,.2); flex-shrink:0; position:relative; }
+  .input-row { display:flex; gap:8px; align-items:flex-end; background:rgba(26,42,74,.6); border:1px solid rgba(201,168,76,.3); border-radius:16px; padding:7px 7px 7px 5px; }
+  .attach-btn { width:36px; height:36px; border-radius:50%; background:rgba(201,168,76,.12); border:1px solid rgba(201,168,76,.4); cursor:pointer; font-size:17px; display:flex; align-items:center; justify-content:center; color:#c9a84c; flex-shrink:0; transition:background .2s; }
+  .attach-btn.open { background:rgba(201,168,76,.25); }
+  #msg-input { flex:1; background:transparent; border:none; outline:none; color:#e8e0d0; font-size:13px; resize:none; line-height:1.5; font-family:Georgia,serif; max-height:90px; overflow-y:auto; }
+  #msg-input::placeholder { color:#4a5a6a; }
+  .send-btn { width:38px; height:38px; border-radius:50%; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0; transition:all .2s; }
+  .send-btn.active { background:linear-gradient(135deg,#c9a84c,#e8cc7a); color:#0a0f1e; }
+  .send-btn.inactive { background:rgba(201,168,76,.2); color:#4a5a6a; cursor:default; }
+  .footer-note { text-align:center; font-size:10px; color:#3a4a5a; margin-top:6px; }
+
+  /* Attach popup */
+  .attach-popup { position:absolute; bottom:100%; left:14px; margin-bottom:6px; background:linear-gradient(135deg,#1a2a4a,#0f1f3d); border:1px solid rgba(201,168,76,.4); border-radius:14px; overflow:hidden; box-shadow:0 -4px 20px rgba(0,0,0,.6); z-index:100; min-width:230px; }
+  .popup-item { display:flex; align-items:center; gap:12px; padding:12px 16px; background:transparent; border:none; border-bottom:1px solid rgba(201,168,76,.08); cursor:pointer; color:#e8e0d0; text-align:left; width:100%; font-family:Georgia,serif; transition:background .15s; }
+  .popup-item:last-child { border-bottom:none; }
+  .popup-item:hover,.popup-item:active { background:rgba(201,168,76,.1); }
+  .popup-item-icon { font-size:22px; flex-shrink:0; }
+  .popup-item-label { font-size:13px; font-weight:bold; color:#c9a84c; }
+  .popup-item-sub { font-size:11px; color:#6a7a8a; margin-top:1px; }
+
+  /* Camera overlay */
+  #camera-screen { display:none; position:fixed; inset:0; background:#000; z-index:999; flex-direction:column; align-items:center; justify-content:center; }
+  #camera-screen.show { display:flex; }
+  #camera-video { width:100%; max-height:75vh; object-fit:cover; }
+  .cam-hint { position:absolute; top:20px; background:rgba(0,0,0,.65); color:#c9a84c; font-size:13px; padding:6px 14px; border-radius:20px; }
+  .cam-frame { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:82%; height:52%; border:2px solid #c9a84c; border-radius:12px; box-shadow:0 0 0 9999px rgba(0,0,0,.55); pointer-events:none; }
+  .cam-controls { position:absolute; bottom:36px; display:flex; gap:22px; align-items:center; }
+  .cam-cancel { width:50px; height:50px; border-radius:50%; background:rgba(255,255,255,.15); border:2px solid #fff; color:#fff; font-size:20px; cursor:pointer; }
+  .cam-capture { width:68px; height:68px; border-radius:50%; background:linear-gradient(135deg,#c9a84c,#e8cc7a); border:4px solid #fff; font-size:26px; cursor:pointer; box-shadow:0 0 18px rgba(201,168,76,.6); }
+  #cam-canvas { display:none; }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  @keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-7px)} }
+  ::-webkit-scrollbar{width:3px} ::-webkit-scrollbar-thumb{background:rgba(201,168,76,.3);border-radius:2px}
+  .fade-in { animation:fadeIn .3s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+
+<!-- Camera Screen -->
+<div id="camera-screen">
+  <video id="camera-video" autoplay playsinline></video>
+  <canvas id="cam-canvas"></canvas>
+  <div class="cam-hint">📄 Document ko frame mein rakkhein</div>
+  <div class="cam-frame"></div>
+  <div class="cam-controls">
+    <button class="cam-cancel" onclick="cancelCamera()">✕</button>
+    <button class="cam-capture" onclick="capturePhoto()">📷</button>
+    <div style="width:50px"></div>
+  </div>
+</div>
+
+<!-- Country Selector Overlay -->
+<div id="country-overlay">
+  <div class="country-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">🌍 Welcome! Where are you from?</div>
+    <div class="sheet-sub">Select your country for personalized financial & tax advice in your language</div>
+    <div class="country-grid" id="country-grid"></div>
+  </div>
+</div>
+
+<div id="app">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-icon">⚖️</div>
+    <div>
+      <div class="header-title">Muhammad Naveed | ACCA</div>
+      <div class="header-sub" id="header-sub">Finance & ACCA Expert • Tax • Advisory</div>
+    </div>
+    <div class="header-right">
+      <div class="online-badge">
+        <div class="online-dot"></div>
+        <span style="font-size:10px;color:#4caf50">Online</span>
+      </div>
+      <div class="country-badge" onclick="openCountrySelector()" id="country-badge">
+        <span id="badge-flag">🌍</span>
+        <span id="badge-country">Select Country</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('chat',this)">💬 Chat</button>
+    <button class="tab-btn" onclick="switchTab('quick',this)">⚡ Topics</button>
+    <button class="tab-btn" onclick="switchTab('advisory',this)">🏦 Advisory</button>
+  </div>
+
+  <!-- Chat Tab -->
+  <div id="tab-chat" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+    <div class="messages" id="messages"></div>
+    <div class="attach-preview" id="attach-preview" style="display:none">
+      <div id="attach-thumb-wrap"></div>
+      <div class="attach-info">
+        <div class="attach-name" id="attach-name"></div>
+        <div class="attach-hint">Ready — apna sawal likhein ya seedha send karein</div>
+      </div>
+      <button class="attach-remove" onclick="removeAttach()">✕</button>
+    </div>
+    <div class="input-area">
+      <div class="attach-popup" id="attach-popup" style="display:none">
+        <button class="popup-item" onclick="openCamera()">
+          <span class="popup-item-icon">📷</span>
+          <div><div class="popup-item-label">Camera Scan</div><div class="popup-item-sub">Document ya paper scan karein</div></div>
+        </button>
+        <button class="popup-item" onclick="document.getElementById('img-input').click();hidePopup()">
+          <span class="popup-item-icon">🖼️</span>
+          <div><div class="popup-item-label">Gallery se Image</div><div class="popup-item-sub">Photo upload karein</div></div>
+        </button>
+        <button class="popup-item" onclick="document.getElementById('pdf-input').click();hidePopup()">
+          <span class="popup-item-icon">📄</span>
+          <div><div class="popup-item-label">PDF Upload</div><div class="popup-item-sub">PDF file upload karein</div></div>
+        </button>
+      </div>
+      <div class="input-row">
+        <button class="attach-btn" id="attach-btn" onclick="togglePopup()">📎</button>
+        <textarea id="msg-input" rows="1" placeholder="Ask your question here..." oninput="autoResize(this);updateSend()" onkeydown="handleKey(event)"></textarea>
+        <button class="send-btn inactive" id="send-btn" onclick="sendMessage()">➤</button>
+      </div>
+      <div class="footer-note" id="footer-note">Muhammad Naveed ACCA | AI-Powered • 📷 Camera • 📄 PDF • Global Advisory</div>
+    </div>
+  </div>
+
+  <!-- Quick Topics Tab -->
+  <div id="tab-quick" style="display:none;flex:1;overflow-y:auto">
+    <div class="quick-list" id="quick-list">
+      <div style="color:#8a9ab5;font-size:12px;margin-bottom:4px">Koi topic select karein:</div>
+    </div>
+  </div>
+
+  <!-- Advisory Tab -->
+  <div id="tab-advisory" style="display:none;flex:1;overflow-y:auto;padding:14px" id="tab-advisory"></div>
+</div>
+
+<input type="file" id="pdf-input" accept="application/pdf" style="display:none" onchange="handlePDF(this)"/>
+<input type="file" id="img-input" accept="image/*" style="display:none" onchange="handleImage(this)"/>
+
+<script>
+// ─── COUNTRY DATA ──────────────────────────────────────────────────────────
+const COUNTRIES = [
+  {
+    code:'PK', flag:'🇵🇰', name:'Pakistan', lang:'Roman Urdu + English',
+    language:'Roman Urdu mixed with English',
+    currency:'PKR (Pakistani Rupee)',
+    taxSystem:`PAKISTAN TAX SYSTEM:
+- Income Tax Ordinance 2001 (all amendments to 2024)
+- FBR (Federal Board of Revenue) governs taxation
+- Salary tax slabs: 0% up to PKR 600,000/yr; progressive up to 35% above PKR 6M
+- Corporate tax: 29% standard rate
+- Sales Tax Act 1990: standard rate 18%
+- Withholding tax sections: 153 (goods/services), 155 (property), 156 (prizes), 231B (motor vehicles)
+- FBR Iris portal for filing returns; NTN registration required
+- Zakat: compulsorily deducted on savings accounts; 2.5% on Nisab
+- Super Tax applicable on high earners and certain sectors
+- SECP regulates companies; SBP regulates banking`,
+    disclaimer:'⚠️ Disclaimer: Yeh general financial information hai. Specific legal/tax matters ke liye FBR, SECP, ya registered tax consultant se consult karein.',
+    greeting:`Assalam o Alaikum! 👋 Main **Muhammad Naveed ACCA** ka AI Assistant hoon — Pakistan ke tax, finance, aur ACCA ke baray mein 24/7 yahan hoon!\n\nMain aapki help kar sakta hoon:\n• 📚 ACCA sabhi papers — concepts, solutions, exam strategy\n• 🧾 Pakistani Tax Law — FBR, income tax, sales tax\n• 🧮 Zakat calculation — step by step\n• 💰 Financial planning — PSX, mutual funds, T-bills\n• 📷 Camera scan — document ya ACCA question scan karein\n• 📄 PDF analyze — koi bhi document\n\nKoi bhi sawal poochein! 😊`
+  },
+  {
+    code:'GB', flag:'🇬🇧', name:'United Kingdom', lang:'English',
+    language:'Professional British English',
+    currency:'GBP (British Pound Sterling)',
+    taxSystem:`UK TAX SYSTEM:
+- HMRC (His Majesty's Revenue and Customs) governs taxation
+- Income Tax: Personal allowance £12,570/yr (2024/25); Basic rate 20% (up to £50,270); Higher rate 40% (£50,271–£125,140); Additional rate 45% above £125,140
+- National Insurance: Class 1 employee 8% (£12,570–£50,270); 2% above; Employer 13.8%
+- Corporation Tax: 25% main rate (profits over £250,000); 19% small profits rate (under £50,000)
+- VAT: Standard rate 20%; Reduced rate 5%; Zero rate 0%
+- Capital Gains Tax: Basic rate 10% (18% residential property); Higher rate 20% (28% property)
+- Inheritance Tax: 40% above £325,000 nil-rate band
+- ISA allowance: £20,000/yr; Pension annual allowance £60,000
+- Self Assessment required for self-employed; PAYE for employees
+- Companies House for company registration; FCA for financial services
+- ACCA qualification highly recognised; ACA (ICAEW) also prominent`,
+    disclaimer:'⚠️ Disclaimer: This is general financial information only. For specific tax or legal advice, please consult a qualified accountant, tax adviser, or solicitor regulated by the FCA or ICAEW/ACCA.',
+    greeting:`Hello! 👋 I'm the AI Assistant for **Muhammad Naveed ACCA** — here 24/7 to help with UK finance, tax, and accounting!\n\nI can assist with:\n• 📚 ACCA all papers — concepts, exam strategy, past papers\n• 🧾 UK Tax — Self Assessment, PAYE, VAT, Corporation Tax\n• 💰 UK Investments — ISAs, pensions, stocks & shares\n• 🏠 Property finance — Buy-to-let, stamp duty, CGT\n• 📷 Camera scan — scan any document for analysis\n• 📄 PDF analysis — upload any financial document\n\nHow can I help you today? 😊`
+  },
+  {
+    code:'US', flag:'🇺🇸', name:'United States', lang:'English',
+    language:'Professional American English',
+    currency:'USD (US Dollar)',
+    taxSystem:`US TAX SYSTEM:
+- IRS (Internal Revenue Service) governs federal taxation
+- Federal Income Tax (2024): 10% (up to $11,600 single); 12% ($11,601–$47,150); 22% ($47,151–$100,525); 24% ($100,526–$191,950); 32% ($191,951–$243,725); 35% ($243,726–$609,350); 37% above $609,350
+- Standard deduction 2024: $14,600 (single); $29,200 (married filing jointly)
+- FICA: Social Security 6.2% (up to $168,600); Medicare 1.4%
+- Corporate tax: 21% flat rate (federal); additional state taxes vary
+- Capital Gains: Short-term (ordinary income rates); Long-term 0%, 15%, or 20%
+- Estate Tax: 40% above $13.61M exemption (2024)
+- 401(k) contribution limit: $23,000/yr; IRA limit $7,000/yr
+- State income taxes vary: 0% (TX, FL, NV, WA) to 13.3% (CA)
+- Sales tax varies by state (0–10%)
+- SEC and FINRA regulate securities; FDIC insures deposits
+- CPA qualification standard; CFA for investments`,
+    disclaimer:'⚠️ Disclaimer: This is general financial information only. Tax laws vary by state. Please consult a licensed CPA, tax attorney, or registered investment advisor (RIA) for personalized advice.',
+    greeting:`Hello! 👋 I'm the AI Assistant for **Muhammad Naveed ACCA** — available 24/7 to help with US finance, tax planning, and accounting!\n\nI can help you with:\n• 📚 ACCA & CPA concepts — accounting, audit, finance\n• 🧾 US Tax — Federal/State returns, deductions, estimated taxes\n• 💰 Investments — 401(k), IRA, stocks, ETFs, real estate\n• 📊 Financial analysis — statements, ratios, valuations\n• 📷 Camera scan — scan documents for instant analysis\n• 📄 PDF upload — analyze any financial document\n\nWhat can I help you with today? 😊`
+  },
+  {
+    code:'IN', flag:'🇮🇳', name:'India', lang:'English / Hindi',
+    language:'English mixed with Hindi where natural',
+    currency:'INR (Indian Rupee)',
+    taxSystem:`INDIA TAX SYSTEM:
+- CBDT (Central Board of Direct Taxes) and CBIC for indirect taxes
+- New Income Tax Regime (Default 2024-25): 0% up to ₹3L; 5% (₹3L–₹7L); 10% (₹7L–₹10L); 15% (₹10L–₹12L); 20% (₹12L–₹15L); 30% above ₹15L
+- Old Regime: Various deductions (80C ₹1.5L, 80D, HRA, LTA etc.)
+- Corporate Tax: 22% domestic companies; 15% new manufacturing; 40% foreign companies
+- GST: CGST+SGST/IGST; Rates: 0%, 5%, 12%, 18%, 28%
+- Capital Gains: STCG 20% (equity >1yr now LTCG 12.5%); LTCG 12.5% above ₹1.25L
+- TDS (Tax Deducted at Source) on most payments
+- ITR filing: July 31 deadline for non-audit; October 31 for audit cases
+- PAN required; Aadhaar-PAN linking mandatory
+- SEBI regulates capital markets; RBI regulates banking
+- NPS: Tax benefit under 80CCD; EPF mandatory for organized sector
+- CA (Chartered Accountant) qualification via ICAI`,
+    disclaimer:'⚠️ Disclaimer: This is general information only. Tax laws are subject to annual budget changes. Please consult a qualified CA (ICAI) or tax consultant for specific advice.',
+    greeting:`Namaste! 👋 Main **Muhammad Naveed ACCA** ka AI Assistant hoon — India ke finance, tax aur accounting ke liye 24/7 available!\n\nMain help kar sakta hoon:\n• 📚 ACCA aur CA concepts — accounting, audit, finance\n• 🧾 Indian Tax — ITR filing, GST, TDS, capital gains\n• 💰 Investments — Mutual funds, SIP, stocks, NPS, PPF\n• 🏠 Real estate finance — stamp duty, capital gains\n• 📷 Camera scan — document scan for analysis\n• 📄 PDF upload — koi bhi document analyze karein\n\nAapka kya sawaal hai? 😊`
+  },
+  {
+    code:'AE', flag:'🇦🇪', name:'UAE', lang:'English / Arabic',
+    language:'Professional English (Arabic greetings where appropriate)',
+    currency:'AED (UAE Dirham)',
+    taxSystem:`UAE TAX SYSTEM:
+- Federal Tax Authority (FTA) governs taxation
+- Corporate Tax: 9% on taxable income above AED 375,000 (effective June 2023); 0% for Qualifying Free Zone Persons on qualifying income
+- VAT: 5% standard rate (introduced January 2018); some exemptions (healthcare, education, residential property)
+- NO personal income tax on individuals (a key advantage)
+- NO capital gains tax on individuals
+- NO withholding tax on dividends, interest, royalties
+- Excise Tax: 100% on tobacco/energy drinks; 50% on carbonated drinks
+- Economic Substance Regulations (ESR) for certain businesses
+- Anti-Money Laundering (AML) regulations strictly enforced
+- DIFC and ADGM: Separate regulatory frameworks (English common law)
+- Central Bank UAE regulates banking; SCA regulates securities
+- Dubai Financial Market (DFM) and Abu Dhabi Securities Exchange (ADX)
+- Free zones: 100% foreign ownership, 0% corporate tax on qualifying income
+- Zakat: Required for UAE national Muslim shareholders of listed companies`,
+    disclaimer:'⚠️ Disclaimer: This is general information only. UAE tax laws are relatively new and evolving. Please consult a registered Tax Agent (FTA) or qualified accountant for specific business and corporate tax advice.',
+    greeting:`Assalamu Alaikum / Hello! 👋 I'm the AI Assistant for **Muhammad Naveed ACCA** — here to help with UAE finance, corporate tax, and accounting!\n\nI can assist with:\n• 🧾 UAE Corporate Tax — 9% CT, registration, compliance\n• 💰 VAT — filing, returns, exemptions\n• 🏢 Business setup — Free zone vs mainland, costs\n• 📈 UAE Investments — DFM, ADX, real estate\n• 📚 ACCA — all papers, exam strategy\n• 📄 PDF / 📷 Camera — document analysis\n\nHow can I help you today? 😊`
+  },
+  {
+    code:'CA', flag:'🇨🇦', name:'Canada', lang:'English / French',
+    language:'Professional Canadian English',
+    currency:'CAD (Canadian Dollar)',
+    taxSystem:`CANADA TAX SYSTEM:
+- CRA (Canada Revenue Agency) governs taxation
+- Federal Income Tax 2024: 15% (up to $55,867); 20.5% ($55,868–$111,733); 26% ($111,734–$154,906); 29% ($154,907–$220,000); 33% above $220,000
+- Provincial taxes additional (vary by province): AB 10%; BC 5.06–20.5%; ON 5.05–13.16%; QC 14–17.5%
+- CPP: 5.95% employee (up to $68,500 pensionable earnings)
+- EI: 1.66% employee premium
+- Corporate Tax: 15% federal; provincial 8–16% additional
+- GST/HST: Federal 5% GST; HST in some provinces (13–15%)
+- Capital Gains: 50% inclusion rate (50% of gain taxable at marginal rate) — note: proposed changes to 2/3 inclusion for gains over $250K
+- RRSP: contribution room 18% of prior year income (max $31,560 for 2024)
+- TFSA: $7,000 annual contribution room (2024)
+- FHSA: $8,000/yr for first-time home buyers
+- CPA Canada: Unified accounting designation (merged CA, CGA, CMA)`,
+    disclaimer:'⚠️ Disclaimer: Tax rates vary by province. This is general information only. Please consult a CPA (CPA Canada) or registered tax professional for personalized advice.',
+    greeting:`Hello! 👋 I'm the AI Assistant for **Muhammad Naveed ACCA** — here 24/7 to help with Canadian finance, tax, and accounting!\n\nI can help you with:\n• 🧾 Canadian Tax — T1/T2 returns, GST/HST, CRA compliance\n• 💰 Retirement — RRSP, TFSA, FHSA, CPP optimization\n• 📈 Investments — stocks, ETFs, real estate\n• 🏢 Business — incorporation, corporate tax, HST\n• 📚 ACCA concepts — accounting, audit, finance\n• 📄 PDF / 📷 Camera — document analysis\n\nWhat can I help you with? 😊`
+  },
+  {
+    code:'AU', flag:'🇦🇺', name:'Australia', lang:'English',
+    language:'Professional Australian English',
+    currency:'AUD (Australian Dollar)',
+    taxSystem:`AUSTRALIA TAX SYSTEM:
+- ATO (Australian Taxation Office) governs taxation
+- Individual Income Tax 2024-25: 0% up to $18,200; 19% ($18,201–$45,000); 32.5% ($45,001–$120,000); 37% ($120,001–$180,000); 45% above $180,000
+- Medicare Levy: 2% of taxable income
+- Corporate Tax: 30% standard; 25% for base rate entities (turnover < $50M)
+- GST: 10% standard rate
+- Capital Gains: Included in income; 50% discount for assets held 12+ months
+- Superannuation: Employer must contribute 11% of ordinary earnings (2023-24); concessional cap $27,500/yr; non-concessional cap $110,000/yr
+- Negative Gearing: Property investment losses offset other income
+- SMSF (Self-Managed Super Fund): Popular tax-effective retirement structure
+- ASIC regulates financial services; APRA regulates banks/insurers
+- Franking credits on Australian dividends
+- HECS-HELP: Student loan repayment via tax system
+- CPA Australia and CA ANZ: Main accounting bodies`,
+    disclaimer:'⚠️ Disclaimer: This is general information only. Australian tax law is complex. Please consult a registered Tax Agent or qualified accountant (CPA Australia / CA ANZ) for specific advice.',
+    greeting:`G'day! 👋 I'm the AI Assistant for **Muhammad Naveed ACCA** — here to help with Australian finance, tax, and accounting!\n\nI can assist with:\n• 🧾 Australian Tax — individual/company returns, GST, BAS\n• 💰 Super — contributions, SMSF, retirement strategy\n• 🏠 Property — negative gearing, CGT, stamp duty\n• 📈 Investments — shares, ETFs, managed funds\n• 📚 ACCA concepts — accounting, audit, finance\n• 📄 PDF / 📷 Camera — document analysis\n\nHow can I help you today? 😊`
+  },
+  {
+    code:'OTHER', flag:'🌍', name:'Other Country', lang:'English',
+    language:'Clear international English',
+    currency:'Local currency',
+    taxSystem:`INTERNATIONAL FINANCE (General):
+- General IFRS (International Financial Reporting Standards) accounting principles
+- OECD tax guidelines and BEPS (Base Erosion and Profit Shifting) framework
+- Common tax concepts: income tax, corporate tax, VAT/GST, capital gains
+- FATF anti-money laundering standards
+- IMF financial stability guidelines
+- Note: Specific local tax advice requires knowledge of your country's laws`,
+    disclaimer:'⚠️ Disclaimer: This is general international financial information. Tax and legal requirements vary significantly by country. Please consult a qualified local accountant, tax advisor, or legal professional in your jurisdiction.',
+    greeting:`Hello! 👋 I'm the AI Assistant for **Muhammad Naveed ACCA** — available 24/7 for global finance, accounting, and ACCA guidance!\n\nI can help with:\n• 📚 ACCA all papers — concepts, exam strategy, solutions\n• 🌍 International Finance — IFRS, financial analysis, ratios\n• 💰 General financial planning — budgeting, investments, savings\n• 📊 Financial statements — analysis, ratios, red flags\n• 📷 Camera scan — scan any document\n• 📄 PDF analysis — upload any financial document\n\nWhat country are you in? (Tell me and I'll tailor advice to your local tax laws)\n\nHow can I help you? 😊`
+  }
+];
+
+// ─── STATE ─────────────────────────────────────────────────────────────────
+let selectedCountry = null;
+let attachedFile = null;
+let conversationHistory = [];
+let cameraStream = null;
+
+// ─── BASE SYSTEM PROMPT ────────────────────────────────────────────────────
+function buildSystemPrompt(country) {
+  return `You are a senior Chartered Accountant, ACCA-qualified Financial Advisor with 20+ years of experience. You represent Muhammad Naveed ACCA.
+
+USER PROFILE:
+- Country: ${country.name} (${country.flag})
+- Language to use: ${country.language}
+- Currency: ${country.currency}
+
+${country.taxSystem}
+
+ACCA KNOWLEDGE (All Papers):
+- Applied Knowledge: BT (Business and Technology), MA (Management Accounting), FA (Financial Accounting)
+- Applied Skills: LW (Corporate and Business Law), PM (Performance Management), TX (Taxation), FR (Financial Reporting), AA (Audit and Assurance), FM (Financial Management)
+- Strategic Professional: SBL, SBR, AFM, APM, AAA, ATX
+- Exam techniques, mnemonics, past paper analysis, marking schemes
+- Conceptual explanations with local context
+
+FINANCIAL ADVISORY (Professional Level):
+- Personal financial planning: budgeting, emergency fund (3-6 months expenses), debt management
+- Investment strategies appropriate for ${country.name}
+- Risk assessment and portfolio construction
+- Retirement planning options available in ${country.name}
+- Islamic finance options (where relevant): Murabaha, Ijara, Musharaka, Sukuk
+- Business financial planning: working capital, capital structure, valuation
+- Zakat calculation (for Muslim users): Nisab (Gold 87.48g or Silver 612.36g equivalent), 2.5% on qualifying assets
+
+FINANCIAL STATEMENTS ANALYSIS:
+- Reading and analyzing P&L, Balance Sheet, Cash Flow statements
+- Ratio analysis: liquidity, profitability, leverage, efficiency
+- Red flags and warning signs
+- Valuation methods: DCF, multiples, NAV
+
+DOCUMENT ANALYSIS:
+When user shares image or PDF:
+- Identify document type (invoice, tax form, bank statement, ACCA question, financial statement, etc.)
+- Analyze all figures, dates, and key information
+- Provide specific actionable advice in the context of ${country.name}
+- If ACCA question: solve step-by-step with workings
+- If tax document: explain obligations with reference to ${country.name} tax law
+- If financial statement: analyze health and give recommendations
+
+LANGUAGE RULES:
+- ALWAYS respond in ${country.language}
+- Be like a knowledgeable, friendly CA/accountant colleague
+- Use simple language for complex concepts
+- Always give practical, actionable advice
+- Reference local regulations, institutions, and examples relevant to ${country.name}
+- Use ${country.currency} for monetary examples
+
+LEGAL DISCLAIMER:
+${country.disclaimer}
+Always add this disclaimer when giving specific tax or legal advice.`;
+}
+
+// ─── QUICK TOPICS (country-aware) ─────────────────────────────────────────
+function getQuickTopics(country) {
+  const base = [
+    {icon:"📚", label:"ACCA Concepts", sub:"All papers explained", prompt:"Explain key ACCA FA/FR concepts — double entry, trial balance, financial statements preparation."},
+    {icon:"📊", label:"Financial Statements", sub:"P&L, Balance Sheet analysis", prompt:`How do I analyze financial statements? Explain key ratios and red flags. Give examples in ${country.currency}.`},
+    {icon:"💰", label:"Personal Finance Plan", sub:"Budget, savings, investment", prompt:`I want to create a personal financial plan in ${country.name}. Help me with budgeting, emergency fund, and investment strategy.`},
+    {icon:"⚖️", label:"Islamic Finance", sub:"Halal investment guidance", prompt:`What are the Shariah-compliant (halal) investment options available in ${country.name}? Explain Murabaha, Sukuk, Islamic banking.`},
+    {icon:"🏢", label:"Business Finance", sub:"Working capital, valuation", prompt:`How do I check my business financial health in ${country.name}? Explain working capital management and key metrics.`},
+    {icon:"📋", label:"ACCA SBL / SBR", sub:"Strategic papers guidance", prompt:"What is the best strategy to pass ACCA SBL? What are the most important areas and exam technique?"},
+  ];
+  // Add country-specific topics
+  if (country.code === 'PK') {
+    base.unshift({icon:"🧾", label:"FBR Tax Filing", sub:"Income tax, NTN, Iris portal", prompt:"How do I file income tax return in Pakistan? Step by step guide for FBR Iris portal, NTN registration."});
+    base.unshift({icon:"🧮", label:"Zakat Calculator", sub:"Step by step zakat nikaalein", prompt:"Calculate my Zakat. I have PKR 500,000 savings, 10 tola gold, and business stock worth PKR 200,000."});
+    base.unshift({icon:"📈", label:"PSX Investment", sub:"Pakistan stock market guide", prompt:"How do I invest in PSX (Pakistan Stock Exchange)? Best approach for a beginner, key sectors to watch."});
+  } else if (country.code === 'GB') {
+    base.unshift({icon:"🧾", label:"Self Assessment", sub:"UK tax return guide", prompt:"How do I complete my UK Self Assessment tax return? What can I claim as deductions? Step by step guide."});
+    base.unshift({icon:"🏠", label:"ISA & Pension", sub:"Tax-efficient UK savings", prompt:"Explain ISAs and workplace pensions in the UK. What is the best strategy to maximise my tax-free savings?"});
+    base.unshift({icon:"🏢", label:"UK Company Tax", sub:"Corporation tax, VAT, PAYE", prompt:"I run a limited company in the UK. Explain Corporation Tax, VAT registration, and PAYE obligations."});
+  } else if (country.code === 'US') {
+    base.unshift({icon:"🧾", label:"US Tax Return", sub:"Federal & State taxes", prompt:"How do I file my US federal income tax return? What deductions am I eligible for? Explain W-2, 1099, and Schedule C."});
+    base.unshift({icon:"💼", label:"401(k) & IRA", sub:"Retirement planning", prompt:"Explain 401(k) vs Traditional IRA vs Roth IRA. Which is best for me and how much should I contribute?"});
+    base.unshift({icon:"📈", label:"US Investments", sub:"Stocks, ETFs, real estate", prompt:"How do I start investing in the US? Explain index funds, ETFs, and tax-efficient investing strategies."});
+  } else if (country.code === 'IN') {
+    base.unshift({icon:"🧾", label:"ITR Filing", sub:"Income tax return India", prompt:"How do I file my ITR in India? Which ITR form should I use and what deductions can I claim under 80C, 80D?"});
+    base.unshift({icon:"💰", label:"SIP & Mutual Funds", sub:"India investment guide", prompt:"How do I start a SIP in mutual funds in India? What are the best mutual fund categories for long-term wealth?"});
+    base.unshift({icon:"🏠", label:"GST Explained", sub:"Goods & Services Tax", prompt:"Explain GST in India — different rates, input tax credit, GSTR-1 and GSTR-3B filing process."});
+  } else if (country.code === 'AE') {
+    base.unshift({icon:"🧾", label:"UAE Corporate Tax", sub:"9% CT registration & filing", prompt:"Explain UAE Corporate Tax — who needs to register, 9% rate, free zone exemptions, and compliance requirements."});
+    base.unshift({icon:"💼", label:"UAE VAT", sub:"5% VAT compliance", prompt:"How does UAE VAT work? Who needs to register, how to file VAT returns, and what is exempt?"});
+    base.unshift({icon:"🏢", label:"Business Setup UAE", sub:"Free zone vs mainland", prompt:"What is the difference between free zone and mainland company in UAE? Costs, benefits, and which is better for my business?"});
+  } else if (country.code === 'CA') {
+    base.unshift({icon:"🧾", label:"CRA Tax Return", sub:"T1 personal, T2 corporate", prompt:"How do I file my Canadian T1 personal tax return? What deductions and credits am I eligible for?"});
+    base.unshift({icon:"💰", label:"RRSP & TFSA", sub:"Canadian retirement savings", prompt:"Explain RRSP vs TFSA strategy in Canada. How much should I contribute and what is the tax impact?"});
+    base.unshift({icon:"🏠", label:"FHSA & Property", sub:"First home savings account", prompt:"Explain the new FHSA (First Home Savings Account) in Canada. How does it work and can I use it with RRSP?"});
+  } else if (country.code === 'AU') {
+    base.unshift({icon:"🧾", label:"ATO Tax Return", sub:"Individual & company returns", prompt:"How do I lodge my Australian individual tax return? What work-related deductions can I claim?"});
+    base.unshift({icon:"💼", label:"Superannuation", sub:"Super strategy & SMSF", prompt:"How do I optimise my superannuation in Australia? Explain concessional vs non-concessional contributions and SMSF."});
+    base.unshift({icon:"🏠", label:"Property Investment", sub:"Negative gearing, CGT", prompt:"How does negative gearing work in Australia? Explain CGT discount and property investment tax strategy."});
+  }
+  return base;
+}
+
+// ─── ADVISORY SERVICES ────────────────────────────────────────────────────
+const advisoryServices = [
+  {icon:"🎯", title:"Personal Financial Planning", desc:"Budget, savings targets, emergency fund, debt management — complete financial roadmap", prompt:"I need comprehensive personal financial planning help. Create a complete plan for income, expenses, savings and investments."},
+  {icon:"📈", title:"Investment Advisory", desc:"Stocks, mutual funds, government securities — portfolio suited to your risk profile", prompt:"I need investment advisory. Assess my risk profile and suggest a suitable investment portfolio."},
+  {icon:"🧾", title:"Tax Planning & Optimization", desc:"Legally minimize your tax liability — compliance, deductions, exemptions — professional strategy", prompt:"Help me with tax planning. What are the legal ways to minimize my tax liability?"},
+  {icon:"🏢", title:"Business Financial Advisory", desc:"Business valuation, working capital, capital structure, profitability improvement", prompt:"I need business financial advisory. Discuss working capital, profitability, and growth strategy for my business."},
+  {icon:"⚖️", title:"Islamic Finance Advisory", desc:"Shariah-compliant investments, Islamic banking products, Zakat, halal structuring", prompt:"I need Islamic finance advisory. Explain Shariah-compliant investment options and Islamic banking products."},
+  {icon:"🎓", title:"ACCA Exam Strategy", desc:"Paper-wise study plan, past paper analysis, exam technique, scoring strategies", prompt:"I need a comprehensive ACCA study strategy. Which paper should I focus on and how should I prepare?"},
+];
+
+// ─── COUNTRY SELECTOR ─────────────────────────────────────────────────────
+function renderCountryGrid() {
+  const grid = document.getElementById('country-grid');
+  COUNTRIES.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'country-btn';
+    btn.innerHTML = `<span class="country-flag">${c.flag}</span><div class="country-name">${c.name}</div><div class="country-lang">${c.lang}</div>`;
+    btn.onclick = () => selectCountry(c);
+    grid.appendChild(btn);
+  });
+}
+
+function selectCountry(country) {
+  selectedCountry = country;
+  document.getElementById('country-overlay').classList.add('hidden');
+  document.getElementById('badge-flag').textContent = country.flag;
+  document.getElementById('badge-country').textContent = country.name;
+  document.getElementById('header-sub').textContent = `${country.name} • Finance & ACCA Expert • Tax • Advisory`;
+
+  // Reset and rebuild
+  conversationHistory = [];
+  document.getElementById('messages').innerHTML = '';
+  renderQuickTopics(country);
+
+  // Welcome message
+  const greeting = country.greeting.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g,'<br>');
+  addMessage('ai', greeting);
+}
+
+function openCountrySelector() {
+  document.getElementById('country-overlay').classList.remove('hidden');
+}
+
+// ─── RENDER QUICK TOPICS ──────────────────────────────────────────────────
+function renderQuickTopics(country) {
+  const list = document.getElementById('quick-list');
+  list.innerHTML = `<div style="color:#8a9ab5;font-size:12px;margin-bottom:4px">Select a topic — ${country.flag} ${country.name}:</div>`;
+  getQuickTopics(country).forEach(q => {
+    const btn = document.createElement('button');
+    btn.className = 'quick-card fade-in';
+    btn.innerHTML = `<span class="quick-icon">${q.icon}</span><div><div class="quick-label">${q.label}</div><div class="quick-sub">${q.sub}</div></div>`;
+    btn.onclick = () => { switchTab('chat', document.querySelectorAll('.tab-btn')[0]); setTimeout(() => sendWithText(q.prompt), 100); };
+    list.appendChild(btn);
+  });
+}
+
+// ─── RENDER ADVISORY ──────────────────────────────────────────────────────
+function renderAdvisory() {
+  const adv = document.getElementById('tab-advisory');
+  adv.innerHTML = `<div style="color:#c9a84c;font-size:15px;font-weight:bold;margin-bottom:8px">🏦 Financial Advisory Services</div>
+  <div style="color:#8a9ab5;font-size:12px;margin-bottom:14px">Professional advice — tap to start consultation:</div>`;
+  advisoryServices.forEach(s => {
+    const card = document.createElement('div');
+    card.style.cssText = 'background:linear-gradient(135deg,rgba(26,42,74,.8),rgba(15,31,61,.8));border:1px solid rgba(201,168,76,.3);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer;transition:border-color .2s';
+    card.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span style="font-size:22px">${s.icon}</span><span style="color:#c9a84c;font-weight:bold;font-size:13px">${s.title}</span></div><div style="font-size:12px;color:#8a9ab5;line-height:1.5">${s.desc}</div><div style="margin-top:8px;font-size:11px;color:#c9a84c;opacity:.7">Tap to consult →</div>`;
+    card.onmouseenter = () => card.style.borderColor = '#c9a84c';
+    card.onmouseleave = () => card.style.borderColor = 'rgba(201,168,76,.3)';
+    card.onclick = () => { switchTab('chat', document.querySelectorAll('.tab-btn')[0]); setTimeout(() => sendWithText(s.prompt), 100); };
+    adv.appendChild(card);
+  });
+}
+
+// ─── TAB SWITCHING ────────────────────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-chat').style.display = name==='chat'?'flex':'none';
+  document.getElementById('tab-quick').style.display = name==='quick'?'block':'none';
+  document.getElementById('tab-advisory').style.display = name==='advisory'?'block':'none';
+}
+
+// ─── MESSAGES ─────────────────────────────────────────────────────────────
+function addMessage(role, html, filePreview) {
+  const msgs = document.getElementById('messages');
+  const row = document.createElement('div');
+  row.className = 'msg-row ' + role + ' fade-in';
+  const av = document.createElement('div'); av.className='avatar '+role; av.textContent=role==='ai'?'⚖️':'👤';
+  const bub = document.createElement('div'); bub.className='bubble '+role;
+  if (filePreview) {
+    if (filePreview.type==='image') { const img=document.createElement('img'); img.src=filePreview.src; bub.appendChild(img); }
+    else if (filePreview.type==='pdf') { bub.innerHTML+=`<div class="pdf-badge">📄 ${filePreview.name}</div>`; }
+  }
+  const textDiv = document.createElement('div'); textDiv.innerHTML=html; bub.appendChild(textDiv);
+  if (role==='ai') { row.appendChild(av); row.appendChild(bub); }
+  else { row.appendChild(bub); row.appendChild(av); }
+  msgs.appendChild(row);
+  msgs.scrollTop = msgs.scrollHeight;
+  return bub;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('messages');
+  const row = document.createElement('div'); row.className='msg-row ai'; row.id='typing-row';
+  const av = document.createElement('div'); av.className='avatar ai'; av.textContent='⚖️';
+  const bub = document.createElement('div'); bub.className='bubble ai';
+  bub.innerHTML='<div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  row.appendChild(av); row.appendChild(bub);
+  msgs.appendChild(row); msgs.scrollTop=msgs.scrollHeight;
+}
+
+function hideTyping() { const t=document.getElementById('typing-row'); if(t) t.remove(); }
+
+// ─── SEND MESSAGE ─────────────────────────────────────────────────────────
+async function sendMessage() {
+  if (!selectedCountry) { openCountrySelector(); return; }
+  const inp = document.getElementById('msg-input');
+  const text = inp.value.trim();
+  if ((!text && !attachedFile) || document.getElementById('send-btn').classList.contains('inactive')) return;
+
+  let userContent;
+  let displayHtml = text ? text.replace(/\n/g,'<br>') : '';
+  let fp = null;
+
+  if (attachedFile) {
+    fp = { type:attachedFile.type, src:attachedFile.preview, name:attachedFile.name };
+    if (attachedFile.type==='image') {
+      userContent = [
+        { type:'image', source:{ type:'base64', media_type:attachedFile.mediaType, data:attachedFile.data }},
+        { type:'text', text: text || 'Please analyze this document/image and provide detailed help.' }
+      ];
+    } else {
+      userContent = [
+        { type:'document', source:{ type:'base64', media_type:'application/pdf', data:attachedFile.data }},
+        { type:'text', text: text || 'Please analyze this PDF and provide detailed help.' }
+      ];
+    }
+    if (!displayHtml) displayHtml = '📎 ' + attachedFile.name;
+  } else {
+    userContent = text;
+  }
+
+  inp.value=''; autoResize(inp); removeAttach();
+  addMessage('user', displayHtml, fp);
+  conversationHistory.push({ role:'user', content:userContent });
+  updateSend(); showTyping();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1500,
+        system: buildSystemPrompt(selectedCountry),
+        messages: conversationHistory
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.map(c=>c.text||'').join('') || 'Response not received, please try again.';
+    conversationHistory.push({ role:'assistant', content:reply });
+    hideTyping();
+    addMessage('ai', formatText(reply));
+  } catch(e) {
+    hideTyping();
+    addMessage('ai', '❌ Network error. Please check your internet connection and try again.');
+  }
+}
+
+function sendWithText(text) {
+  if (!selectedCountry) { openCountrySelector(); return; }
+  document.getElementById('msg-input').value = text;
+  updateSend(); sendMessage();
+}
+
+function formatText(t) {
+  return t
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g,'<em>$1</em>')
+    .replace(/\n/g,'<br>')
+    .replace(/^• (.*?)(<br>|$)/gm,'• $1<br>');
+}
+
+// ─── INPUT HELPERS ────────────────────────────────────────────────────────
+function autoResize(el) { el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,90)+'px'; }
+function handleKey(e) { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();} }
+function updateSend() {
+  const inp=document.getElementById('msg-input');
+  const btn=document.getElementById('send-btn');
+  const has=inp.value.trim()||attachedFile;
+  btn.className='send-btn '+(has?'active':'inactive');
+}
+
+// ─── ATTACH ───────────────────────────────────────────────────────────────
+function togglePopup() {
+  const p=document.getElementById('attach-popup'); const b=document.getElementById('attach-btn');
+  const open=p.style.display==='none'||p.style.display==='';
+  p.style.display=open?'block':'none'; b.classList.toggle('open',open);
+}
+function hidePopup() { document.getElementById('attach-popup').style.display='none'; document.getElementById('attach-btn').classList.remove('open'); }
+document.addEventListener('click', e => {
+  const popup=document.getElementById('attach-popup'); const btn=document.getElementById('attach-btn');
+  if (!popup.contains(e.target)&&e.target!==btn&&!btn.contains(e.target)) { popup.style.display='none'; btn.classList.remove('open'); }
+});
+
+function showAttachPreview(file) {
+  attachedFile=file;
+  const preview=document.getElementById('attach-preview'); const wrap=document.getElementById('attach-thumb-wrap');
+  document.getElementById('attach-name').textContent=file.name; wrap.innerHTML='';
+  if (file.type==='image') { const img=document.createElement('img'); img.className='attach-thumb'; img.src=file.preview; wrap.appendChild(img); }
+  else { const d=document.createElement('div'); d.className='attach-thumb-pdf'; d.textContent='📄'; wrap.appendChild(d); }
+  preview.style.display='flex'; updateSend();
+}
+
+function removeAttach() {
+  attachedFile=null; document.getElementById('attach-preview').style.display='none';
+  document.getElementById('attach-thumb-wrap').innerHTML=''; document.getElementById('attach-name').textContent=''; updateSend();
+}
+
+function handlePDF(input) {
+  const file=input.files[0]; if (!file) return;
+  const reader=new FileReader();
+  reader.onload=e => { const b64=e.target.result.split(',')[1]; showAttachPreview({type:'pdf',name:file.name,data:b64,mediaType:'application/pdf',preview:null}); };
+  reader.readAsDataURL(file); input.value='';
+}
+
+function handleImage(input) {
+  const file=input.files[0]; if (!file) return;
+  const reader=new FileReader();
+  reader.onload=e => { const b64=e.target.result.split(',')[1]; showAttachPreview({type:'image',name:file.name,data:b64,mediaType:file.type||'image/jpeg',preview:e.target.result}); };
+  reader.readAsDataURL(file); input.value='';
+}
+
+// ─── CAMERA ───────────────────────────────────────────────────────────────
+async function openCamera() {
+  hidePopup();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
+      addMessage('ai', '⚠️ <strong>Camera requires HTTPS!</strong><br><br>You are on <em>http://</em> — camera will work once the app is hosted on HTTPS (Netlify, Vercel, GitHub Pages etc).<br><br>📎 You can still use <strong>Gallery Image</strong> or <strong>PDF Upload</strong> right now!');
+    } else {
+      addMessage('ai', '❌ Your browser does not support camera access. Please upload an image from your gallery instead.');
+    }
+    return;
+  }
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:720} } });
+    const video=document.getElementById('camera-video'); video.srcObject=cameraStream; await video.play();
+    document.getElementById('camera-screen').classList.add('show');
+  } catch(err) {
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({ video:true });
+      const video=document.getElementById('camera-video'); video.srcObject=cameraStream; await video.play();
+      document.getElementById('camera-screen').classList.add('show');
+    } catch(e) {
+      let msg='📷 Camera error:<br><br>';
+      if (e.name==='NotAllowedError') msg+='🔒 <strong>Permission denied</strong> — Allow camera access in your browser settings.';
+      else if (e.name==='NotFoundError') msg+='📷 <strong>No camera found</strong> — Device has no camera or it is blocked.';
+      else if (e.name==='NotReadableError') msg+='⚡ <strong>Camera is busy</strong> — Another app (Zoom, WhatsApp etc.) is using it. Close that app and try again.';
+      else msg+='❌ ' + e.message + '<br><br>Please use Gallery upload as an alternative.';
+      addMessage('ai', msg);
+    }
+  }
+}
+
+function capturePhoto() {
+  const video=document.getElementById('camera-video'); const canvas=document.getElementById('cam-canvas');
+  canvas.width=video.videoWidth||1280; canvas.height=video.videoHeight||720;
+  canvas.getContext('2d').drawImage(video,0,0);
+  const dataUrl=canvas.toDataURL('image/jpeg',0.88); const b64=dataUrl.split(',')[1];
+  stopCamera();
+  showAttachPreview({ type:'image', name:'Camera Scan - '+new Date().toLocaleTimeString(), data:b64, mediaType:'image/jpeg', preview:dataUrl });
+}
+
+function cancelCamera() { stopCamera(); }
+function stopCamera() {
+  if (cameraStream) { cameraStream.getTracks().forEach(t=>t.stop()); cameraStream=null; }
+  document.getElementById('camera-screen').classList.remove('show');
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────
+window.onload = () => {
+  renderCountryGrid();
+  renderAdvisory();
+  // Show country selector on load
+  document.getElementById('country-overlay').classList.remove('hidden');
+};
+</script>
+</body>
+</html>
